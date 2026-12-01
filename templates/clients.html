@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+{% block title %}Clients - Invoice Generator{% endblock %}
+{% block content %}
+<div class="dashboard-header">
+    <h2>Client Management</h2>
+    <p class="subtitle">Manage your billing clients</p>
+</div>
+
+<div class="two-column-layout">
+    <div class="card-section">
+        <h3>Add New Client</h3>
+        <form action="{{ url_for('clients') }}" method="POST" class="form">
+            <div class="form-group">
+                <label for="name">Full Name / Business Name *</label>
+                <input type="text" id="name" name="name" required class="form-control">
+            </div>
+            <div class="form-group">
+                <label for="email">Email Address *</label>
+                <input type="email" id="email" name="email" required class="form-control">
+            </div>
+            <div class="form-group">
+                <label for="phone">Phone Number</label>
+                <input type="text" id="phone" name="phone" class="form-control">
+            </div>
+            <div class="form-group">
+                <label for="address">Billing Address</label>
+                <textarea id="address" name="address" rows="3" class="form-control"></textarea>
+            </div>
+            <button type="submit" class="btn-primary w-100">Save Client</button>
+        </form>
+    </div>
+
+    <div class="card-section">
+        <h3>Clients List</h3>
+        {% if clients %}
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Phone</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for client in clients %}
+                <tr>
+                    <td><strong>{{ client.name }}</strong></td>
+                    <td>{{ client.email }}</td>
+                    <td>{{ client.phone or '-' }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <p class="empty-state">No clients found.</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

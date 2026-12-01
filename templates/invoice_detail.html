@@ -1,0 +1,76 @@
+{% extends 'base.html' %}
+{% block title %}{{ invoice.invoice_number }} - Invoice Generator{% endblock %}
+{% block content %}
+<div class="invoice-view-header">
+    <a href="{{ url_for('invoices') }}" class="btn-secondary">← Back to Invoices</a>
+    <div class="actions">
+        <a href="{{ url_for('download_pdf', invoice_id=invoice.id) }}" class="btn-primary">📥 Download PDF</a>
+        <form action="{{ url_for('update_status', invoice_id=invoice.id) }}" method="POST" style="display:inline;">
+            <select name="status" onchange="this.form.submit()" class="status-select">
+                <option value="Pending" {% if invoice.status == 'Pending' %}selected{% endif %}>Status: Pending</option>
+                <option value="Paid" {% if invoice.status == 'Paid' %}selected{% endif %}>Status: Paid</option>
+                <option value="Draft" {% if invoice.status == 'Draft' %}selected{% endif %}>Status: Draft</option>
+                <option value="Cancelled" {% if invoice.status == 'Cancelled' %}selected{% endif %}>Status: Cancelled</option>
+            </select>
+        </form>
+    </div>
+</div>
+
+<div class="invoice-paper">
+    <div class="invoice-paper-header">
+        <div>
+            <h2>INVOICE GENERATOR INC.</h2>
+            <p>123 Business Rd, Suite 100<br>Tech City, TC 90210<br>billing@company.com</p>
+        </div>
+        <div class="text-right">
+            <h1 class="invoice-title">INVOICE</h1>
+            <p><strong>#{{ invoice.invoice_number }}</strong></p>
+            <p>Issue Date: {{ invoice.issue_date }}<br>Due Date: {{ invoice.due_date }}</p>
+            <span class="badge status-{{ invoice.status.lower() }}">{{ invoice.status }}</span>
+        </div>
+    </div>
+
+    <div class="invoice-client-info">
+        <h4>Bill To:</h4>
+        <h3>{{ invoice.client.name }}</h3>
+        <p>{{ invoice.client.email }}</p>
+        <p>{{ invoice.client.address or '' }}</p>
+        <p>{{ invoice.client.phone or '' }}</p>
+    </div>
+
+    <table class="table invoice-items-table">
+        <thead>
+            <tr>
+                <th>Description</th>
+                <th class="text-right">Qty</th>
+                <th class="text-right">Unit Price</th>
+                <th class="text-right">Amount</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in invoice.items %}
+            <tr>
+                <td>{{ item.description }}</td>
+                <td class="text-right">{{ item.quantity }}</td>
+                <td class="text-right">${{ "%.2f"|format(item.unit_price) }}</td>
+                <td class="text-right">${{ "%.2f"|format(item.amount) }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <div class="invoice-summary">
+        <div class="summary-row"><span>Subtotal:</span> <span>${{ "%.2f"|format(invoice.subtotal) }}</span></div>
+        <div class="summary-row"><span>Tax ({{ invoice.tax_rate }}%):</span> <span>${{ "%.2f"|format(invoice.tax_amount) }}</span></div>
+        <div class="summary-row"><span>Discount:</span> <span>-${{ "%.2f"|format(invoice.discount) }}</span></div>
+        <div class="summary-row total"><span>Total:</span> <span>${{ "%.2f"|format(invoice.total_amount) }}</span></div>
+    </div>
+
+    {% if invoice.notes %}
+    <div class="invoice-notes">
+        <h4>Notes:</h4>
+        <p>{{ invoice.notes }}</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

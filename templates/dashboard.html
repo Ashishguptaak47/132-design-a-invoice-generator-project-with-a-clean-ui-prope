@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard - Invoice Generator{% endblock %}
+{% block content %}
+<div class="dashboard-header">
+    <h2>Dashboard</h2>
+    <p class="subtitle">Overview of your invoicing activities</p>
+</div>
+
+<div class="stats-grid">
+    <div class="stat-card">
+        <span class="stat-label">Total Revenue</span>
+        <span class="stat-value text-success">${{ "%.2f"|format(total_revenue) }}</span>
+    </div>
+    <div class="stat-card">
+        <span class="stat-label">Pending Balance</span>
+        <span class="stat-value text-warning">${{ "%.2f"|format(pending_amount) }}</span>
+    </div>
+    <div class="stat-card">
+        <span class="stat-label">Total Invoices</span>
+        <span class="stat-value">{{ total_invoices }}</span>
+    </div>
+    <div class="stat-card">
+        <span class="stat-label">Clients</span>
+        <span class="stat-value">{{ clients_count }}</span>
+    </div>
+</div>
+
+<div class="card-section">
+    <div class="section-header">
+        <h3>Recent Invoices</h3>
+        <a href="{{ url_for('invoices') }}" class="link-btn">View All →</a>
+    </div>
+    {% if invoices %}
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Invoice #</th>
+                <th>Client</th>
+                <th>Due Date</th>
+                <th>Total</th>
+                <th>Status</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for inv in invoices %}
+            <tr>
+                <td><strong>{{ inv.invoice_number }}</strong></td>
+                <td>{{ inv.client.name }}</td>
+                <td>{{ inv.due_date }}</td>
+                <td>${{ "%.2f"|format(inv.total_amount) }}</td>
+                <td><span class="badge status-{{ inv.status.lower() }}">{{ inv.status }}</span></td>
+                <td><a href="{{ url_for('view_invoice', invoice_id=inv.id) }}" class="btn-sm">View</a></td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p class="empty-state">No invoices created yet. <a href="{{ url_for('create_invoice') }}">Create your first invoice</a>.</p>
+    {% endif %}
+</div>
+{% endblock %}

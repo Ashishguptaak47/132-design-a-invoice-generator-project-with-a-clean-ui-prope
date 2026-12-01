@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+{% block title %}Invoices - Invoice Generator{% endblock %}
+{% block content %}
+<div class="dashboard-header flex-between">
+    <div>
+        <h2>Invoices</h2>
+        <p class="subtitle">View and filter all invoices</p>
+    </div>
+    <a href="{{ url_for('create_invoice') }}" class="btn-primary">+ Create Invoice</a>
+</div>
+
+<div class="filter-bar">
+    <span>Filter Status:</span>
+    <a href="{{ url_for('invoices') }}" class="filter-chip {% if not current_filter %}active{% endif %}">All</a>
+    <a href="{{ url_for('invoices', status='Pending') }}" class="filter-chip {% if current_filter == 'Pending' %}active{% endif %}">Pending</a>
+    <a href="{{ url_for('invoices', status='Paid') }}" class="filter-chip {% if current_filter == 'Paid' %}active{% endif %}">Paid</a>
+    <a href="{{ url_for('invoices', status='Draft') }}" class="filter-chip {% if current_filter == 'Draft' %}active{% endif %}">Draft</a>
+    <a href="{{ url_for('invoices', status='Cancelled') }}" class="filter-chip {% if current_filter == 'Cancelled' %}active{% endif %}">Cancelled</a>
+</div>
+
+<div class="card-section">
+    {% if invoices %}
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Invoice #</th>
+                <th>Client</th>
+                <th>Issue Date</th>
+                <th>Due Date</th>
+                <th>Total</th>
+                <th>Status</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for inv in invoices %}
+            <tr>
+                <td><strong>{{ inv.invoice_number }}</strong></td>
+                <td>{{ inv.client.name }}</td>
+                <td>{{ inv.issue_date }}</td>
+                <td>{{ inv.due_date }}</td>
+                <td>${{ "%.2f"|format(inv.total_amount) }}</td>
+                <td><span class="badge status-{{ inv.status.lower() }}">{{ inv.status }}</span></td>
+                <td>
+                    <a href="{{ url_for('view_invoice', invoice_id=inv.id) }}" class="btn-sm">View</a>
+                    <a href="{{ url_for('download_pdf', invoice_id=inv.id) }}" class="btn-sm btn-secondary">PDF</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p class="empty-state">No invoices found matching criteria.</p>
+    {% endif %}
+</div>
+{% endblock %}
